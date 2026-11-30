@@ -10,7 +10,6 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-bottom: 20px;
 }
 
@@ -49,11 +48,8 @@ body {
         1fr;
 
     align-items: center;
-
     gap: 10px;
-
     padding: 10px;
-
     border-bottom: 1px solid #333;
 }
 
@@ -84,9 +80,7 @@ body {
 .infoRow {
     display: flex;
     justify-content: space-between;
-
     padding: 12px 0;
-
     border-bottom: 1px solid #333;
 }
 
@@ -104,7 +98,59 @@ body {
     text-align: right;
 }
 
-@media (max-width: 900px) {
+.countdownContainer {
+    margin-top: 20px;
+    text-align: center;
+}
+
+#countdown {
+    font-size: 42px;
+    font-weight: bold;
+    color: #27F4D2;
+    letter-spacing: 2px;
+}
+
+.trackStatus {
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.trackMessage {
+    text-align: center;
+    color: #bbbbbb;
+    font-size: 14px;
+}
+
+.status-green {
+    background: rgba(39, 244, 210, 0.15);
+    color: #27F4D2;
+}
+
+.status-yellow {
+    background: rgba(255, 214, 0, 0.15);
+    color: #FFD600;
+}
+
+.status-red {
+    background: rgba(255, 45, 45, 0.15);
+    color: #FF2D2D;
+}
+
+.status-sc {
+    background: rgba(255, 153, 0, 0.15);
+    color: #FF9900;
+}
+
+.status-vsc {
+    background: rgba(180, 180, 180, 0.15);
+    color: #D0D0D0;
+}
+
+@media (max-width:900px) {
 
     .dashboard {
         grid-template-columns: 1fr;
@@ -118,30 +164,7 @@ body {
             1fr;
     }
 
-}
-
-.countdownContainer {
-
-    margin-top: 20px;
-    text-align: center;
-
-}
-
-#countdown {
-
-    font-size: 42px;
-    font-weight: bold;
-
-    color: #27F4D2;
-
-    letter-spacing: 2px;
-
-}
-
-@media (max-width:900px){
-
-    #countdown{
-        font-size:28px;
+    #countdown {
+        font-size: 28px;
     }
-
 }
