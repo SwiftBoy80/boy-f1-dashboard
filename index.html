@@ -46,6 +46,11 @@
             <h2>Volgende sessie</h2>
 
             <div class="infoRow">
+                <span>Weekend</span>
+                <span id="nextMeetingName">-</span>
+            </div>
+
+            <div class="infoRow">
                 <span>Sessie</span>
                 <span id="nextSessionName">-</span>
             </div>
@@ -67,11 +72,13 @@
 
             <h2>Track Status</h2>
 
-            <div id="trackStatus" class="trackStatus status-green">
+            <div id="trackStatus"
+                 class="trackStatus status-green">
                 🟢 TRACK CLEAR
             </div>
 
-            <div id="trackMessage" class="trackMessage">
+            <div id="trackMessage"
+                 class="trackMessage">
                 Waiting for race control messages...
             </div>
 
@@ -87,11 +94,23 @@
 
         <section class="panel">
 
-            <h2>Sessie</h2>
+            <h2>Current Session</h2>
 
             <div class="infoRow">
-                <span>Session</span>
+                <span>Weekend</span>
+                <span id="currentMeeting">-</span>
+            </div>
+
+            <div class="infoRow">
+                <span>Sessie</span>
                 <span id="sessionName">-</span>
+            </div>
+
+            <div class="infoRow">
+                <span>Status</span>
+                <span id="sessionState">
+                    COUNTDOWN
+                </span>
             </div>
 
             <div class="infoRow">
