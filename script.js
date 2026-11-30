@@ -1,7 +1,8 @@
-console.log("BOY PIT WALL v3 GELADEN");
+console.log("BOY PIT WALL v4 GELADEN");
 
 let currentSessionType = "";
 let countdownInterval = null;
+let lastRaceControlMessage = "";
 
 const teamColors = {
     "Red Bull Racing": "#3671C6",
@@ -25,24 +26,27 @@ function getSessionCode(sessionName) {
         return "-";
     }
 
-    const session =
-        sessionName.toLowerCase();
+    const session = sessionName.toLowerCase();
 
     if (session.includes("practice 1")) return "FP1";
     if (session.includes("practice 2")) return "FP2";
     if (session.includes("practice 3")) return "FP3";
 
-    if (session.includes("sprint qualifying"))
+    if (session.includes("sprint qualifying")) {
         return "SQ";
+    }
 
-    if (session.includes("sprint"))
+    if (session.includes("sprint")) {
         return "SPRINT";
+    }
 
-    if (session.includes("qualifying"))
+    if (session.includes("qualifying")) {
         return "QUALI";
+    }
 
-    if (session.includes("race"))
+    if (session.includes("race")) {
         return "RACE";
+    }
 
     return sessionName;
 }
@@ -63,8 +67,7 @@ async function loadSession() {
 
     const session = data[0];
 
-    currentSessionType =
-        session.session_name;
+    currentSessionType = session.session_name;
 
     const sessionCode =
         getSessionCode(
@@ -118,9 +121,10 @@ async function loadNextSession() {
         const futureSessions =
             sessions.filter(session => {
 
-                return new Date(
-                    session.date_start
-                ) > now;
+                return (
+                    new Date(session.date_start) >
+                    now
+                );
 
             });
 
@@ -174,7 +178,7 @@ async function loadNextSession() {
         );
 
     }
-    catch(error){
+    catch (error) {
 
         console.error(
             "Countdown fout",
@@ -185,9 +189,7 @@ async function loadNextSession() {
 
 }
 
-function startCountdown(
-    targetDate
-) {
+function startCountdown(targetDate) {
 
     if (countdownInterval) {
 
@@ -209,9 +211,7 @@ function startCountdown(
                 new Date();
 
             const target =
-                new Date(
-                    targetDate
-                );
+                new Date(targetDate);
 
             const diff =
                 target - now;
@@ -226,9 +226,7 @@ function startCountdown(
             }
 
             const totalSeconds =
-                Math.floor(
-                    diff / 1000
-                );
+                Math.floor(diff / 1000);
 
             const days =
                 Math.floor(
@@ -237,14 +235,12 @@ function startCountdown(
 
             const hours =
                 Math.floor(
-                    (totalSeconds % 86400)
-                    / 3600
+                    (totalSeconds % 86400) / 3600
                 );
 
             const minutes =
                 Math.floor(
-                    (totalSeconds % 3600)
-                    / 60
+                    (totalSeconds % 3600) / 60
                 );
 
             const seconds =
@@ -259,11 +255,164 @@ function startCountdown(
             else {
 
                 countdownElement.textContent =
-                    `${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+                    `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
             }
 
         }, 1000);
+
+}
+
+async function loadRaceControl() {
+
+    try {
+
+        const response = await fetch(
+            "https://api.openf1.org/v1/race_control?session_key=latest"
+        );
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        if (
+            !Array.isArray(data) ||
+            data.length === 0
+        ) {
+            return;
+        }
+
+        const latest =
+            data[data.length - 1];
+
+        console.log(
+            "Race Control:",
+            latest
+        );
+
+        updateTrackStatus(
+            latest
+        );
+
+    }
+    catch (error) {
+
+        console.error(
+            "Race Control fout",
+            error
+        );
+
+    }
+
+}
+
+function updateTrackStatus(message) {
+
+    const status =
+        document.getElementById(
+            "trackStatus"
+        );
+
+    const detail =
+        document.getElementById(
+            "trackMessage"
+        );
+
+    if (!status || !detail) {
+        return;
+    }
+
+    const text =
+        JSON.stringify(message)
+            .toUpperCase();
+
+    let title =
+        "🟢 TRACK CLEAR";
+
+    let cssClass =
+        "trackStatus status-green";
+
+    if (
+        text.includes(
+            "RED FLAG"
+        )
+    ) {
+
+        title =
+            "🔴 RED FLAG";
+
+        cssClass =
+            "trackStatus status-red";
+
+    }
+    else if (
+        text.includes(
+            "SAFETY CAR"
+        )
+    ) {
+
+        title =
+            "🚨 SAFETY CAR";
+
+        cssClass =
+            "trackStatus status-sc";
+
+    }
+    else if (
+        text.includes(
+            "VIRTUAL SAFETY CAR"
+        )
+    ) {
+
+        title =
+            "⚫ VSC";
+
+        cssClass =
+            "trackStatus status-vsc";
+
+    }
+    else if (
+        text.includes(
+            "YELLOW"
+        )
+    ) {
+
+        title =
+            "🟡 YELLOW FLAG";
+
+        cssClass =
+            "trackStatus status-yellow";
+
+    }
+
+    status.className =
+        cssClass;
+
+    status.textContent =
+        title;
+
+    detail.textContent =
+        message.message ||
+        message.category ||
+        "Track clear";
+
+    if (
+        detail.textContent !==
+        lastRaceControlMessage
+    ) {
+
+        console.log(
+            "Nieuwe Race Control:",
+            detail.textContent
+        );
+
+        lastRaceControlMessage =
+            detail.textContent;
+
+    }
 
 }
 
@@ -274,6 +423,7 @@ async function loadLatestPositions() {
     );
 
     if (!response.ok) {
+
         console.warn(
             "Positions endpoint fout:",
             response.status
@@ -298,14 +448,21 @@ async function loadLatestPositions() {
             position.driver_number;
 
         if (
-            !latestPositions[driverNumber] ||
+            !latestPositions[
+                driverNumber
+            ] ||
             new Date(position.date) >
             new Date(
-                latestPositions[driverNumber].date
+                latestPositions[
+                    driverNumber
+                ].date
             )
         ) {
-            latestPositions[driverNumber] =
-                position;
+
+            latestPositions[
+                driverNumber
+            ] = position;
+
         }
 
     });
@@ -356,7 +513,9 @@ async function loadLatestLaps() {
                 lap.driver_number;
 
             if (
-                !latestLaps[driverNumber]
+                !latestLaps[
+                    driverNumber
+                ]
             ) {
 
                 latestLaps[
@@ -521,11 +680,13 @@ async function loadDashboard() {
         ).textContent =
             "🟢 LIVE";
 
-await loadSession();
+        await loadSession();
 
-await loadNextSession();
+        await loadNextSession();
 
-await loadDrivers();
+        await loadRaceControl();
+
+        await loadDrivers();
 
         document.getElementById(
             "lastUpdate"
