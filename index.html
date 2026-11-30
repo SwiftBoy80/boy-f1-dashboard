@@ -39,29 +39,43 @@
 
     </header>
 
-            <section class="panel">
-
-    <h2>Volgende sessie</h2>
-
-    <div class="infoRow">
-        <span>Sessie</span>
-        <span id="nextSessionName">-</span>
-    </div>
-
-    <div class="infoRow">
-        <span>Lokale start</span>
-        <span id="nextSessionTime">-</span>
-    </div>
-
-    <div class="countdownContainer">
-        <div id="countdown">
-            --:--:--
-        </div>
-    </div>
-
-</section>
-
     <main class="dashboard">
+
+        <section class="panel">
+
+            <h2>Volgende sessie</h2>
+
+            <div class="infoRow">
+                <span>Sessie</span>
+                <span id="nextSessionName">-</span>
+            </div>
+
+            <div class="infoRow">
+                <span>Lokale start</span>
+                <span id="nextSessionTime">-</span>
+            </div>
+
+            <div class="countdownContainer">
+                <div id="countdown">
+                    --:--:--
+                </div>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Track Status</h2>
+
+            <div id="trackStatus" class="trackStatus status-green">
+                🟢 TRACK CLEAR
+            </div>
+
+            <div id="trackMessage" class="trackMessage">
+                Waiting for race control messages...
+            </div>
+
+        </section>
 
         <section class="panel">
 
