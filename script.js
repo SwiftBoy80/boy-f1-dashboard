@@ -1,4 +1,4 @@
-console.log("BOY PIT WALL v4.1 GELADEN");
+console.log("BOY PIT WALL v5 GELADEN");
 
 let currentSessionType = "";
 let countdownInterval = null;
@@ -24,7 +24,8 @@ function getSessionCode(sessionName) {
 
     if (!sessionName) return "-";
 
-    const session = sessionName.toLowerCase();
+    const session =
+        sessionName.toLowerCase();
 
     if (session.includes("practice 1")) return "FP1";
     if (session.includes("practice 2")) return "FP2";
@@ -80,10 +81,94 @@ async function loadSession() {
     ).textContent =
         session.meeting_name || "-";
 
+    const currentMeeting =
+        document.getElementById(
+            "currentMeeting"
+        );
+
+    if (currentMeeting) {
+
+        currentMeeting.textContent =
+            session.meeting_name || "-";
+
+    }
+
     document.getElementById(
         "sessionTitle"
     ).textContent =
         sessionCode;
+
+    const now =
+        new Date();
+
+    const sessionStart =
+        session.date_start
+            ? new Date(session.date_start)
+            : null;
+
+    const sessionEnd =
+        session.date_end
+            ? new Date(session.date_end)
+            : null;
+
+    let state = "COUNTDOWN";
+
+    if (
+        sessionStart &&
+        sessionEnd
+    ) {
+
+        if (
+            now >= sessionStart &&
+            now <= sessionEnd
+        ) {
+
+            state = "LIVE";
+
+        }
+        else if (
+            now > sessionEnd
+        ) {
+
+            state = "FINISHED";
+
+        }
+
+    }
+
+    const sessionState =
+        document.getElementById(
+            "sessionState"
+        );
+
+    if (sessionState) {
+
+        sessionState.textContent =
+            state;
+
+        if (state === "LIVE") {
+
+            sessionState.style.color =
+                "#27F4D2";
+
+        }
+        else if (
+            state === "FINISHED"
+        ) {
+
+            sessionState.style.color =
+                "#FFD600";
+
+        }
+        else {
+
+            sessionState.style.color =
+                "#64C4FF";
+
+        }
+
+    }
+
 }
 
 async function loadNextSession() {
@@ -94,7 +179,9 @@ async function loadNextSession() {
             "https://api.openf1.org/v1/sessions"
         );
 
-        if (!response.ok) return;
+        if (!response.ok) {
+            return;
+        }
 
         const sessions =
             await response.json();
@@ -124,6 +211,19 @@ async function loadNextSession() {
 
         const nextSession =
             futureSessions[0];
+
+        const nextMeeting =
+            document.getElementById(
+                "nextMeetingName"
+            );
+
+        if (nextMeeting) {
+
+            nextMeeting.textContent =
+                nextSession.meeting_name ||
+                "-";
+
+        }
 
         document.getElementById(
             "nextSessionName"
@@ -164,14 +264,17 @@ async function loadNextSession() {
         );
 
     }
+
 }
 
 function startCountdown(targetDate) {
 
     if (countdownInterval) {
+
         clearInterval(
             countdownInterval
         );
+
     }
 
     const countdownElement =
@@ -232,6 +335,7 @@ function startCountdown(targetDate) {
             }
 
         }, 1000);
+
 }
 
 async function loadRaceControl() {
@@ -272,6 +376,7 @@ async function loadRaceControl() {
         );
 
     }
+
 }
 
 function updateTrackStatus(message) {
@@ -300,7 +405,9 @@ function updateTrackStatus(message) {
     let cssClass =
         "trackStatus status-green";
 
-    if (text.includes("RED FLAG")) {
+    if (
+        text.includes("RED FLAG")
+    ) {
 
         title =
             "🔴 RED FLAG";
@@ -358,6 +465,7 @@ function updateTrackStatus(message) {
 
     lastRaceControlMessage =
         detail.textContent;
+
 }
 
 async function loadLatestPositions() {
@@ -412,6 +520,7 @@ async function loadLatestPositions() {
         return {};
 
     }
+
 }
 
 async function loadLatestLaps() {
@@ -483,6 +592,7 @@ async function loadLatestLaps() {
         return {};
 
     }
+
 }
 
 async function loadDrivers() {
@@ -499,6 +609,10 @@ async function loadDrivers() {
     const response = await fetch(
         "https://api.openf1.org/v1/drivers?session_key=latest"
     );
+
+    if (!response.ok) {
+        return;
+    }
 
     const drivers =
         await response.json();
@@ -598,6 +712,7 @@ async function loadDrivers() {
         driverList.appendChild(row);
 
     });
+
 }
 
 async function loadDashboard() {
@@ -634,6 +749,7 @@ async function loadDashboard() {
             "raceStatus"
         ).textContent =
             "⚠ ERROR";
+
     }
 
 }
