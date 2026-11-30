@@ -42,7 +42,7 @@ function getSessionCode(sessionName) {
 async function loadSession() {
 
     const response = await fetch(
-        "https://api.openf1.org/v1/sessions_result?session_key=latest"
+        "https://api.openf1.org/v1/session_result?session_key=latest"
     );
 
     const data = await response.json();
