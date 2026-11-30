@@ -42,7 +42,7 @@ function getSessionCode(sessionName) {
 async function loadSession() {
 
     const response = await fetch(
-        "https://api.openf1.org/v1/session_result?session_key=latest"
+        "https://api.openf1.org/v1/sessions?session_key=latest"
     );
 
     const data = await response.json();
@@ -606,20 +606,175 @@ async function loadDrivers() {
         return;
     }
 
-    const response = await fetch(
-        "https://api.openf1.org/v1/drivers?session_key=latest"
-    );
+    driverList.innerHTML = "";
 
-    if (!response.ok) {
+    const sessionState =
+        document.getElementById(
+            "sessionState"
+        )?.textContent;
+
+    const driversResponse =
+        await fetch(
+            "https://api.openf1.org/v1/drivers?session_key=latest"
+        );
+
+    if (!driversResponse.ok) {
         return;
     }
 
     const drivers =
-        await response.json();
+        await driversResponse.json();
 
     if (!Array.isArray(drivers)) {
         return;
     }
+
+    const driverMap = {};
+
+    drivers.forEach(driver => {
+
+        driverMap[
+            driver.driver_number
+        ] = driver;
+
+    });
+
+    /*
+    ==================================
+    FINISHED RACE
+    ==================================
+    */
+
+    if (sessionState === "FINISHED") {
+
+        const resultsResponse =
+            await fetch(
+                "https://api.openf1.org/v1/session_result?session_key=latest"
+            );
+
+        if (!resultsResponse.ok) {
+            return;
+        }
+
+        const results =
+            await resultsResponse.json();
+
+        if (!Array.isArray(results)) {
+            return;
+        }
+
+        results.sort(
+            (a, b) =>
+                (a.position ?? 999) -
+                (b.position ?? 999)
+        );
+
+        results.forEach(result => {
+
+            const driver =
+                driverMap[
+                    result.driver_number
+                ];
+
+            if (!driver) {
+                return;
+            }
+
+            const color =
+                teamColors[
+                    driver.team_name
+                ] || "#FFFFFF";
+
+            let resultText =
+                "";
+
+            if (
+                result.position === 1
+            ) {
+
+                resultText =
+                    "WINNER";
+
+            }
+            else if (
+                result.dsq
+            ) {
+
+                resultText =
+                    "DSQ";
+
+            }
+            else if (
+                result.dns
+            ) {
+
+                resultText =
+                    "DNS";
+
+            }
+            else if (
+                result.dnf
+            ) {
+
+                resultText =
+                    "DNF";
+
+            }
+            else {
+
+                resultText =
+                    `+${Number(
+                        result.gap_to_leader || 0
+                    ).toFixed(3)}`;
+
+            }
+
+            const row =
+                document.createElement(
+                    "div"
+                );
+
+            row.className =
+                "driver";
+
+            row.innerHTML = `
+                <div
+                    class="position"
+                    style="color:${color}">
+                    P${result.position ?? "-"}
+                </div>
+
+                <div
+                    class="driverCode">
+                    ${driver.name_acronym}
+                </div>
+
+                <div
+                    class="lapTime">
+                    ${resultText}
+                </div>
+
+                <div
+                    class="team"
+                    style="color:${color}">
+                    ${driver.team_name}
+                </div>
+            `;
+
+            driverList.appendChild(
+                row
+            );
+
+        });
+
+        return;
+    }
+
+    /*
+    ==================================
+    LIVE / PRACTICE / QUALI
+    ==================================
+    */
 
     const positions =
         await loadLatestPositions();
@@ -674,8 +829,6 @@ async function loadDrivers() {
             a.position - b.position
     );
 
-    driverList.innerHTML = "";
-
     leaderboard.forEach(driver => {
 
         const color =
@@ -684,32 +837,40 @@ async function loadDrivers() {
             ] || "#FFFFFF";
 
         const row =
-            document.createElement("div");
+            document.createElement(
+                "div"
+            );
 
         row.className =
             "driver";
 
         row.innerHTML = `
-            <div class="position"
-                 style="color:${color}">
+            <div
+                class="position"
+                style="color:${color}">
                 P${driver.position}
             </div>
 
-            <div class="driverCode">
-                ${driver.name_acronym || "---"}
+            <div
+                class="driverCode">
+                ${driver.name_acronym}
             </div>
 
-            <div class="lapTime">
+            <div
+                class="lapTime">
                 ${driver.lapTime}
             </div>
 
-            <div class="team"
-                 style="color:${color}">
-                ${driver.team_name || "-"}
+            <div
+                class="team"
+                style="color:${color}">
+                ${driver.team_name}
             </div>
         `;
 
-        driverList.appendChild(row);
+        driverList.appendChild(
+            row
+        );
 
     });
 
