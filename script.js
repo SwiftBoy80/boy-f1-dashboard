@@ -1,4 +1,4 @@
-console.log("BOY PIT WALL v4 GELADEN");
+console.log("BOY PIT WALL v4.1 GELADEN");
 
 let currentSessionType = "";
 let countdownInterval = null;
@@ -22,9 +22,7 @@ const teamColors = {
 
 function getSessionCode(sessionName) {
 
-    if (!sessionName) {
-        return "-";
-    }
+    if (!sessionName) return "-";
 
     const session = sessionName.toLowerCase();
 
@@ -32,21 +30,10 @@ function getSessionCode(sessionName) {
     if (session.includes("practice 2")) return "FP2";
     if (session.includes("practice 3")) return "FP3";
 
-    if (session.includes("sprint qualifying")) {
-        return "SQ";
-    }
-
-    if (session.includes("sprint")) {
-        return "SPRINT";
-    }
-
-    if (session.includes("qualifying")) {
-        return "QUALI";
-    }
-
-    if (session.includes("race")) {
-        return "RACE";
-    }
+    if (session.includes("sprint qualifying")) return "SQ";
+    if (session.includes("sprint")) return "SPRINT";
+    if (session.includes("qualifying")) return "QUALI";
+    if (session.includes("race")) return "RACE";
 
     return sessionName;
 }
@@ -59,15 +46,14 @@ async function loadSession() {
 
     const data = await response.json();
 
-    console.log("Session:", data);
-
-    if (!data || data.length === 0) {
+    if (!Array.isArray(data) || !data.length) {
         return;
     }
 
     const session = data[0];
 
-    currentSessionType = session.session_name;
+    currentSessionType =
+        session.session_name;
 
     const sessionCode =
         getSessionCode(
@@ -108,34 +94,29 @@ async function loadNextSession() {
             "https://api.openf1.org/v1/sessions"
         );
 
-        if (!response.ok) {
-            return;
-        }
+        if (!response.ok) return;
 
         const sessions =
             await response.json();
+
+        if (!Array.isArray(sessions)) {
+            return;
+        }
 
         const now =
             new Date();
 
         const futureSessions =
-            sessions.filter(session => {
-
-                return (
-                    new Date(session.date_start) >
-                    now
-                );
-
-            });
-
-        futureSessions.sort((a, b) => {
-
-            return (
-                new Date(a.date_start) -
-                new Date(b.date_start)
+            sessions.filter(session =>
+                new Date(
+                    session.date_start
+                ) > now
             );
 
-        });
+        futureSessions.sort((a, b) =>
+            new Date(a.date_start) -
+            new Date(b.date_start)
+        );
 
         if (!futureSessions.length) {
             return;
@@ -144,15 +125,12 @@ async function loadNextSession() {
         const nextSession =
             futureSessions[0];
 
-        const sessionCode =
-            getSessionCode(
-                nextSession.session_name
-            );
-
         document.getElementById(
             "nextSessionName"
         ).textContent =
-            sessionCode;
+            getSessionCode(
+                nextSession.session_name
+            );
 
         const localDate =
             new Date(
@@ -186,17 +164,14 @@ async function loadNextSession() {
         );
 
     }
-
 }
 
 function startCountdown(targetDate) {
 
     if (countdownInterval) {
-
         clearInterval(
             countdownInterval
         );
-
     }
 
     const countdownElement =
@@ -207,14 +182,9 @@ function startCountdown(targetDate) {
     countdownInterval =
         setInterval(() => {
 
-            const now =
-                new Date();
-
-            const target =
-                new Date(targetDate);
-
             const diff =
-                target - now;
+                new Date(targetDate) -
+                new Date();
 
             if (diff <= 0) {
 
@@ -226,7 +196,9 @@ function startCountdown(targetDate) {
             }
 
             const totalSeconds =
-                Math.floor(diff / 1000);
+                Math.floor(
+                    diff / 1000
+                );
 
             const days =
                 Math.floor(
@@ -260,7 +232,6 @@ function startCountdown(targetDate) {
             }
 
         }, 1000);
-
 }
 
 async function loadRaceControl() {
@@ -280,18 +251,13 @@ async function loadRaceControl() {
 
         if (
             !Array.isArray(data) ||
-            data.length === 0
+            !data.length
         ) {
             return;
         }
 
         const latest =
             data[data.length - 1];
-
-        console.log(
-            "Race Control:",
-            latest
-        );
 
         updateTrackStatus(
             latest
@@ -306,7 +272,6 @@ async function loadRaceControl() {
         );
 
     }
-
 }
 
 function updateTrackStatus(message) {
@@ -335,11 +300,7 @@ function updateTrackStatus(message) {
     let cssClass =
         "trackStatus status-green";
 
-    if (
-        text.includes(
-            "RED FLAG"
-        )
-    ) {
+    if (text.includes("RED FLAG")) {
 
         title =
             "🔴 RED FLAG";
@@ -349,9 +310,7 @@ function updateTrackStatus(message) {
 
     }
     else if (
-        text.includes(
-            "SAFETY CAR"
-        )
+        text.includes("SAFETY CAR")
     ) {
 
         title =
@@ -375,9 +334,7 @@ function updateTrackStatus(message) {
 
     }
     else if (
-        text.includes(
-            "YELLOW"
-        )
+        text.includes("YELLOW")
     ) {
 
         title =
@@ -399,75 +356,62 @@ function updateTrackStatus(message) {
         message.category ||
         "Track clear";
 
-    if (
-        detail.textContent !==
-        lastRaceControlMessage
-    ) {
-
-        console.log(
-            "Nieuwe Race Control:",
-            detail.textContent
-        );
-
-        lastRaceControlMessage =
-            detail.textContent;
-
-    }
-
+    lastRaceControlMessage =
+        detail.textContent;
 }
 
 async function loadLatestPositions() {
 
-    const response = await fetch(
-        "https://api.openf1.org/v1/position?session_key=latest"
-    );
+    try {
 
-    if (!response.ok) {
-
-        console.warn(
-            "Positions endpoint fout:",
-            response.status
+        const response = await fetch(
+            "https://api.openf1.org/v1/position?session_key=latest"
         );
 
-        return {};
-    }
-
-    const positions =
-        await response.json();
-
-    console.log(
-        "Position records:",
-        positions.length
-    );
-
-    const latestPositions = {};
-
-    positions.forEach(position => {
-
-        const driverNumber =
-            position.driver_number;
-
-        if (
-            !latestPositions[
-                driverNumber
-            ] ||
-            new Date(position.date) >
-            new Date(
-                latestPositions[
-                    driverNumber
-                ].date
-            )
-        ) {
-
-            latestPositions[
-                driverNumber
-            ] = position;
-
+        if (!response.ok) {
+            return {};
         }
 
-    });
+        const positions =
+            await response.json();
 
-    return latestPositions;
+        if (!Array.isArray(positions)) {
+            return {};
+        }
+
+        const latestPositions = {};
+
+        positions.forEach(position => {
+
+            const driverNumber =
+                position.driver_number;
+
+            if (
+                !latestPositions[driverNumber] ||
+                new Date(position.date) >
+                new Date(
+                    latestPositions[
+                        driverNumber
+                    ].date
+                )
+            ) {
+
+                latestPositions[
+                    driverNumber
+                ] = position;
+
+            }
+
+        });
+
+        return latestPositions;
+
+    }
+    catch {
+
+        return {};
+
+    }
 }
 
 async function loadLatestLaps() {
@@ -479,12 +423,6 @@ async function loadLatestLaps() {
         );
 
         if (!response.ok) {
-
-            console.warn(
-                "Laps endpoint fout:",
-                response.status
-            );
-
             return {};
         }
 
@@ -492,18 +430,8 @@ async function loadLatestLaps() {
             await response.json();
 
         if (!Array.isArray(laps)) {
-
-            console.warn(
-                "Laps response geen array"
-            );
-
             return {};
         }
-
-        console.log(
-            "Lap records:",
-            laps.length
-        );
 
         const latestLaps = {};
 
@@ -513,9 +441,7 @@ async function loadLatestLaps() {
                 lap.driver_number;
 
             if (
-                !latestLaps[
-                    driverNumber
-                ]
+                !latestLaps[driverNumber]
             ) {
 
                 latestLaps[
@@ -525,13 +451,13 @@ async function loadLatestLaps() {
                 return;
             }
 
-            const currentDate =
+            const current =
                 new Date(
                     lap.date_start ||
                     "1900-01-01"
                 );
 
-            const latestDate =
+            const latest =
                 new Date(
                     latestLaps[
                         driverNumber
@@ -539,10 +465,7 @@ async function loadLatestLaps() {
                     "1900-01-01"
                 );
 
-            if (
-                currentDate >
-                latestDate
-            ) {
+            if (current > latest) {
 
                 latestLaps[
                     driverNumber
@@ -555,19 +478,23 @@ async function loadLatestLaps() {
         return latestLaps;
 
     }
-    catch (error) {
-
-        console.warn(
-            "Laps laden mislukt",
-            error
-        );
+    catch {
 
         return {};
-    }
 
+    }
 }
 
 async function loadDrivers() {
+
+    const driverList =
+        document.getElementById(
+            "driverList"
+        );
+
+    if (!driverList) {
+        return;
+    }
 
     const response = await fetch(
         "https://api.openf1.org/v1/drivers?session_key=latest"
@@ -576,10 +503,9 @@ async function loadDrivers() {
     const drivers =
         await response.json();
 
-    console.log(
-        "Drivers:",
-        drivers.length
-    );
+    if (!Array.isArray(drivers)) {
+        return;
+    }
 
     const positions =
         await loadLatestPositions();
@@ -600,19 +526,30 @@ async function loadDrivers() {
                     driver.driver_number
                 ];
 
+            let formattedLap =
+                "---";
+
+            if (
+                typeof lapData?.lap_duration ===
+                "number"
+            ) {
+
+                formattedLap =
+                    lapData.lap_duration
+                        .toFixed(3);
+
+            }
+
             return {
 
                 ...driver,
 
                 position:
-                    positionData
-                        ? positionData.position
-                        : driver.driver_number,
+                    positionData?.position ??
+                    99,
 
                 lapTime:
-                    lapData?.lap_duration
-                        ? lapData.lap_duration.toFixed(3)
-                        : "---"
+                    formattedLap
 
             };
 
@@ -623,25 +560,20 @@ async function loadDrivers() {
             a.position - b.position
     );
 
-    const driverList =
-        document.getElementById(
-            "driverList"
-        );
-
     driverList.innerHTML = "";
 
     leaderboard.forEach(driver => {
+
+        const color =
+            teamColors[
+                driver.team_name
+            ] || "#FFFFFF";
 
         const row =
             document.createElement("div");
 
         row.className =
             "driver";
-
-        const color =
-            teamColors[
-                driver.team_name
-            ] || "#FFFFFF";
 
         row.innerHTML = `
             <div class="position"
@@ -650,7 +582,7 @@ async function loadDrivers() {
             </div>
 
             <div class="driverCode">
-                ${driver.name_acronym}
+                ${driver.name_acronym || "---"}
             </div>
 
             <div class="lapTime">
@@ -659,16 +591,13 @@ async function loadDrivers() {
 
             <div class="team"
                  style="color:${color}">
-                ${driver.team_name}
+                ${driver.team_name || "-"}
             </div>
         `;
 
-        driverList.appendChild(
-            row
-        );
+        driverList.appendChild(row);
 
     });
-
 }
 
 async function loadDashboard() {
@@ -678,14 +607,11 @@ async function loadDashboard() {
         document.getElementById(
             "raceStatus"
         ).textContent =
-            "🟢 LIVE";
+            "🟢 ONLINE";
 
         await loadSession();
-
         await loadNextSession();
-
         await loadRaceControl();
-
         await loadDrivers();
 
         document.getElementById(
@@ -699,13 +625,15 @@ async function loadDashboard() {
     }
     catch (error) {
 
-        console.error(error);
+        console.error(
+            "Dashboard error:",
+            error
+        );
 
         document.getElementById(
             "raceStatus"
         ).textContent =
-            "🔴 OFFLINE";
-
+            "⚠ ERROR";
     }
 
 }
